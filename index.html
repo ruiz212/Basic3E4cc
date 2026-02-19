@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación Pro: Harry and the Sports Competition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Outfit', sans-serif; 
+            background: linear-gradient(135deg, #f0f4ff 0%, #e0e7ff 100%);
+            min-height: 100vh;
+        }
+        .glass-header {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255,255,255,0.3);
+        }
+        .section-container {
+            display: none;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .section-active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .radio-custom:checked + div {
+            background-color: #eff6ff;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+        }
+        .radio-custom:checked + div .dot {
+            background-color: #3b82f6;
+            border-color: #3b82f6;
+        }
+        .input-verb:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3);
+            border-color: #6366f1;
+        }
+        /* Custom Scrollbar for Feedback */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        .pulse-red { animation: pulseRed 1s infinite; }
+        @keyframes pulseRed {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased pb-24">
+
+    <!-- Header -->
+    <header class="glass-header sticky top-0 z-50 py-4 px-6 shadow-sm">
+        <div class="max-w-5xl mx-auto flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-extrabold text-indigo-700 tracking-tight">English Test Pro</h1>
+                <p class="text-xs text-slate-500 font-medium tracking-wide">Harry and the Sports Competition</p>
+            </div>
+            
+            <div id="timer-container" class="flex items-center gap-2 bg-indigo-600 text-white px-5 py-2.5 rounded-2xl font-bold shadow-lg shadow-indigo-200 transition-all duration-300">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <span id="timer" class="text-xl tabular-nums tracking-widest">05:00</span>
+            </div>
+        </div>
+        
+        <!-- Progress Bar -->
+        <div class="max-w-5xl mx-auto mt-4 flex items-center justify-between gap-4">
+            <div class="flex-1 h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                <div id="progress-bar" class="h-full bg-indigo-500 rounded-full transition-all duration-500 w-1/3"></div>
+            </div>
+            <span id="step-indicator" class="text-sm font-bold text-slate-400 whitespace-nowrap">Parte 1 de 3</span>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-4xl mx-auto mt-10 px-4 sm:px-6">
+        
+        <form id="quiz-form" onsubmit="event.preventDefault();">
+            
+            <!-- Section 1 (Q1-10) -->
+            <div id="section-1" class="section-container section-active">
+                <div class="mb-8 text-center">
+                    <h2 class="text-3xl font-extrabold text-slate-800">Parte 1: Comprensión Lectora</h2>
+                    <p class="text-slate-500 mt-2">Lee atentamente y selecciona la respuesta correcta. Tienes 5 minutos.</p>
+                </div>
+                <div id="q-container-1" class="space-y-6"></div>
+                <div class="mt-10 text-right">
+                    <button type="button" onclick="nextSection(1)" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 px-10 rounded-2xl shadow-lg hover:shadow-indigo-300 transition-all transform hover:-translate-y-1 text-lg flex items-center inline-flex">
+                        Siguiente Parte <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Section 2 (Q11-20) -->
+            <div id="section-2" class="section-container">
+                <div class="mb-8 text-center">
+                    <h2 class="text-3xl font-extrabold text-slate-800">Parte 2: Detalles de la Historia</h2>
+                    <p class="text-slate-500 mt-2">Continuamos con la historia. Tienes 5 minutos para esta sección.</p>
+                </div>
+                <div id="q-container-2" class="space-y-6"></div>
+                <div class="mt-10 flex justify-between">
+                    <button type="button" disabled class="bg-slate-300 text-slate-500 font-bold py-4 px-8 rounded-2xl cursor-not-allowed">Anterior</button>
+                    <button type="button" onclick="nextSection(2)" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 px-10 rounded-2xl shadow-lg hover:shadow-indigo-300 transition-all transform hover:-translate-y-1 text-lg flex items-center">
+                        Siguiente Parte <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Section 3 (Verbs) -->
+            <div id="section-3" class="section-container">
+                <div class="mb-8 text-center">
+                    <h2 class="text-3xl font-extrabold text-slate-800">Parte 3: Gramática (Verbos)</h2>
+                    <p class="text-slate-500 mt-2">Escribe tú mismo la forma en INGLÉS y en PASADO SIMPLE de estos verbos. Tienes 5 minutos finales.</p>
+                </div>
+                
+                <div class="bg-white p-6 sm:p-8 rounded-3xl shadow-sm border border-indigo-100">
+                    <div id="q-container-3" class="grid grid-cols-1 md:grid-cols-2 gap-8"></div>
+                </div>
+
+                <div class="mt-10 flex justify-center">
+                    <button type="button" onclick="submitFinal()" class="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-extrabold py-5 px-14 rounded-full shadow-xl hover:shadow-emerald-200 transition-all transform hover:-translate-y-1 text-xl flex items-center">
+                        <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        Terminar Examen
+                    </button>
+                </div>
+            </div>
+
+        </form>
+    </main>
+
+    <!-- Results Modal Full Screen -->
+    <div id="results-modal" class="fixed inset-0 bg-slate-900/90 z-[100] hidden items-center justify-center p-4 backdrop-blur-md opacity-0 transition-opacity duration-500">
+        <div class="bg-white rounded-[2rem] max-w-2xl w-full max-h-[90vh] overflow-hidden shadow-2xl flex flex-col transform scale-95 transition-transform duration-500" id="modal-content">
+            
+            <!-- Header Modal -->
+            <div class="p-8 text-center bg-slate-50 border-b border-slate-100">
+                <h2 class="text-3xl font-extrabold text-slate-800 mb-2" id="modal-title">¡Examen Finalizado!</h2>
+                <div class="flex items-center justify-center gap-6 mt-6">
+                    <div class="relative flex flex-col items-center justify-center w-36 h-36 rounded-full bg-white shadow-lg border-8" id="score-circle">
+                        <span id="final-score" class="text-5xl font-black">0.0</span>
+                        <span class="text-sm font-bold text-slate-400 mt-1">sobre 10</span>
+                    </div>
+                </div>
+                <p id="score-message" class="font-bold text-xl mt-6"></p>
+            </div>
+
+            <!-- Feedback Body -->
+            <div class="p-8 overflow-y-auto" style="max-height: 50vh;">
+                <h3 class="text-xl font-bold text-slate-800 mb-4 flex items-center">
+                    <svg class="w-6 h-6 mr-2 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Reporte de Estudio Personalizado
+                </h3>
+                
+                <div id="feedback-content" class="space-y-4">
+                    <!-- Feedback items will be injected here -->
+                </div>
+            </div>
+
+            <!-- Footer Modal -->
+            <div class="p-6 bg-slate-50 border-t border-slate-100 text-center">
+                <button type="button" onclick="location.reload()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 px-8 rounded-xl transition-colors">
+                    Reintentar Examen
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Database with feedback mappings
+        const database = [
+            // SECTION 1 (0-9)
+            { q: "What is the main occupation of Harry and Emma?", opts: ["Professional athletes", "Film directors", "Police officers", "Jewelers"], ans: 2, advice: "Minuto 0:00 - 1:00. Repasa la escena en la oficina donde les informan de su trabajo." },
+            { q: "What item was reported stolen at the beginning of the book?", opts: ["A red ruby necklace", "The microfilm plans for the R22 rocket", "Chocolate bars", "Jeweller's tools"], ans: 1, advice: "Minuto 0:00 - 1:30. Emma lee el reporte del robo en la computadora al inicio." },
+            { q: "Why did the Chief initially send them to the hotel?", opts: ["To guard a rocket", "To participate in the Police Sports Competition", "To arrest Jane", "To film an advert"], ans: 1, advice: "Minuto 1:00 - 2:00. Presta atención cuando el Jefe entra con ropa deportiva." },
+            { q: "What product were the film people making an advert for?", opts: ["Tomato sauce", "Pirate Joe's coconut and mango chocolate bars", "R22 rockets", "Silver belts"], ans: 1, advice: "Minuto 2:30 - 4:30. Escucha la canción en la playa sobre el chocolate." },
+            { q: "How did Harry perform in the Police Sports Competition?", opts: ["He won easily", "He was the best player", "He performed terribly and his team came last", "He tied for first place"], ans: 2, advice: "Minuto 8:00 - 9:30. Observa a Harry jugando voleibol y perdiendo la pelota de golf." },
+            { q: "What did Harry accidentally spill on the actress?", opts: ["Hot coffee", "Water", "Melted chocolate", "Tomato sauce"], ans: 3, advice: "Minuto 9:30 - 10:00. Escena de la cena, fíjate qué intenta sacar de la botella de vidrio." },
+            { q: "What unexpected thing happened when Harry tried to catch himself?", opts: ["He found the microfilm", "He pulled off her hair because it was a wig", "A dog bit him", "The pirate hit him"], ans: 1, advice: "Minuto 10:00 - 10:20. Mira la reacción de todos cuando Harry intenta no caerse." },
+            { q: "What fell out of the actress's bag?", opts: ["Rocket plans", "Chocolate bars", "Jeweller's tools and the ruby", "A yellow belt"], ans: 2, advice: "Minuto 10:20 - 10:40. Observa los objetos que caen al suelo cuando se abre la bolsa." },
+            { q: "Who was the actress actually disguised as?", opts: ["Emma", "Jeweller Jane", "Betty", "The Chief"], ans: 1, advice: "Minuto 10:40 - 11:00. Presta atención al nombre que grita Robert cuando descubre la verdad." },
+            { q: "Where was the stolen microfilm ultimately found?", opts: ["Inside the huge red ruby", "Under the wig", "In the sauce bottle", "In the dog's collar"], ans: 0, advice: "Minuto 11:00 - 11:20. Escucha lo que dice Betty al revisar las joyas que cayeron." },
+            
+            // SECTION 2 (10-19)
+            { q: "What was Emma doing in the office at the beginning?", opts: ["Working on a case", "Sleeping", "Eating", "Packing a bag"], ans: 0, advice: "Minuto 0:00 - 1:00. Observa qué hace Emma frente a la pantalla." },
+            { q: "What were the Chief and Betty wearing?", opts: ["Police uniforms", "Silver dresses", "Blue and white striped shorts and white T-shirts", "Yellow tights"], ans: 2, advice: "Minuto 1:00 - 1:30. Descripción física de la ropa del Jefe al entrar." },
+            { q: "What kind of earring was the pirate actor wearing?", opts: ["Silver", "Gold", "Ruby", "Diamond"], ans: 1, advice: "Minuto 2:30 - 3:00. Observa los detalles del traje del actor en la playa." },
+            { q: "What color was the dress worn by the actress?", opts: ["Red", "Yellow", "Silver", "Blue"], ans: 2, advice: "Minuto 2:30 - 3:30. Descripción del personaje de la reina en el comercial." },
+            { q: "According to the email, what were the robbers planning to do?", opts: ["Steal a necklace", "Bring the microfilm into the country", "Escape on a boat", "Attack the crew"], ans: 1, advice: "Minuto 5:00 - 5:30. Lee el correo que Emma recibe en la laptop." },
+            { q: "What was the main reason Harry woke up in the middle of the night?", opts: ["Dog yapping", "Saw a light", "Storm noise", "He was hungry"], ans: 3, advice: "Minuto 5:30 - 6:00. Escucha el motivo por el cual Harry se levanta de la cama." },
+            { q: "What did Harry find in his pocket to eat?", opts: ["Chocolate", "Fish", "A biscuit", "An apple"], ans: 2, advice: "Minuto 5:30 - 6:00. Fíjate en lo que saca de su bata para comer." },
+            { q: "When Harry looked out his window at night, what did he see?", opts: ["The Chief walking", "A light between trees and at sea", "The actress walking", "A police car"], ans: 1, advice: "Minuto 6:00 - 6:30. Mira lo que ocurre en la oscuridad antes de que despierte a Robert." },
+            { q: "Why was the Chief yelling at Harry during volleyball?", opts: ["Hitting net", "Harry wasn't trying", "Talking to rivals", "Eating a biscuit"], ans: 1, advice: "Minuto 8:30 - 9:00. Observa la actitud de Harry en el partido de voleibol." },
+            { q: "During volleyball, what did Harry realize was different about the actress?", opts: ["No gloves", "Dog missing", "Hair color changed", "Not wearing the ruby necklace"], ans: 3, advice: "Minuto 8:30 - 9:00. Escucha lo que Harry murmura mientras mira a la actriz en la mesa." }
+        ];
+
+        const verbsDatabase = [
+            { es: "Fui / Fue (ir)", ans: "went", advice: "Verbo Irregular. El pasado de 'go' cambia completamente." },
+            { es: "Jugué / Jugó", ans: "played", advice: "Verbo Regular. Solo debes añadir '-ed' al verbo 'play'." },
+            { es: "Vi / Vio", ans: "saw", advice: "Verbo Irregular. El pasado de 'see' se escribe diferente." },
+            { es: "Trabajé / Trabajó", ans: "worked", advice: "Verbo Regular. Solo añade '-ed' al verbo 'work'." },
+            { es: "Comí / Comió", ans: "ate", advice: "Verbo Irregular. El pasado de 'eat' es diferente." },
+            { es: "Compré / Compró", ans: "bought", advice: "Verbo Irregular. El pasado de 'buy' termina en '-ought'." },
+            { es: "Escuché / Escuchó", ans: "listened", advice: "Verbo Regular. Añade '-ed' a 'listen'." },
+            { es: "Escribí / Escribió", ans: "wrote", advice: "Verbo Irregular. El pasado de 'write' cambia la 'i' por 'o'." },
+            { es: "Llegué / Llegó", ans: "arrived", advice: "Verbo Regular. Como 'arrive' termina en 'e', solo añade 'd'." },
+            { es: "Dormí / Durmió", ans: "slept", advice: "Verbo Irregular. El pasado de 'sleep' pierde una 'e' y añade 't'." }
+        ];
+
+        // Global State
+        let currentSection = 1;
+        const TIME_PER_SECTION = 5 * 60; // 5 minutes in seconds
+        let timeLeft = TIME_PER_SECTION;
+        let timerInterval;
+        let userAnswers = {};
+        let verbsAnswers = {};
+
+        function initQuiz() {
+            // Render Sec 1
+            const c1 = document.getElementById('q-container-1');
+            database.slice(0, 10).forEach((item, index) => c1.innerHTML += createMCQHTML(item, index));
+
+            // Render Sec 2
+            const c2 = document.getElementById('q-container-2');
+            database.slice(10, 20).forEach((item, index) => c2.innerHTML += createMCQHTML(item, index + 10));
+
+            // Render Sec 3
+            const c3 = document.getElementById('q-container-3');
+            verbsDatabase.forEach((item, index) => {
+                c3.innerHTML += `
+                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                        <label class="text-slate-600 font-bold mb-2 block text-sm"><span class="text-indigo-500 mr-1 bg-indigo-100 px-2 py-0.5 rounded-full">${index + 21}.</span> ${item.es}</label>
+                        <input type="text" id="verb-${index}" autocomplete="off" class="input-verb w-full px-4 py-3 rounded-xl border border-slate-300 text-lg font-medium text-slate-800 transition-all" placeholder="Escribe aquí...">
+                    </div>
+                `;
+            });
+
+            startTimer();
+        }
+
+        function createMCQHTML(item, globalIndex) {
+            let optionsHtml = item.opts.map((opt, optIndex) => `
+                <label class="relative flex items-center p-4 rounded-xl border-2 border-slate-100 cursor-pointer hover:bg-slate-50 transition-all">
+                    <input type="radio" name="q${globalIndex}" value="${optIndex}" class="radio-custom sr-only" onchange="saveAnswer(${globalIndex}, ${optIndex})">
+                    <div class="absolute inset-0 rounded-xl border-2 border-transparent transition-all pointer-events-none"></div>
+                    <div class="w-6 h-6 rounded-full border-2 border-slate-300 mr-4 flex items-center justify-center bg-white z-10 transition-colors">
+                        <div class="dot w-2.5 h-2.5 rounded-full bg-transparent transition-colors"></div>
+                    </div>
+                    <span class="text-slate-700 font-medium z-10">${opt}</span>
+                </label>
+            `).join('');
+
+            return `
+                <div class="bg-white p-6 sm:p-8 rounded-3xl shadow-sm border border-indigo-50">
+                    <p class="font-bold text-lg text-slate-800 mb-5 leading-snug"><span class="text-indigo-500 mr-2">${globalIndex + 1}.</span>${item.q}</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        ${optionsHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        function saveAnswer(qIndex, val) {
+            userAnswers[qIndex] = val;
+        }
+
+        function startTimer() {
+            const timerDisplay = document.getElementById('timer');
+            const timerContainer = document.getElementById('timer-container');
+            
+            clearInterval(timerInterval);
+            timerDisplay.textContent = formatTime(timeLeft);
+            timerContainer.classList.remove('pulse-red', 'bg-red-600');
+            timerContainer.classList.add('bg-indigo-600');
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerDisplay.textContent = formatTime(timeLeft);
+                
+                // Urgency effect
+                if (timeLeft === 60) {
+                    timerContainer.classList.remove('bg-indigo-600');
+                    timerContainer.classList.add('bg-red-600', 'pulse-red');
+                }
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    autoAdvance();
+                }
+            }, 1000);
+        }
+
+        function formatTime(seconds) {
+            let m = Math.floor(seconds / 60);
+            let s = seconds % 60;
+            return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+        }
+
+        function autoAdvance() {
+            if (currentSection < 3) {
+                // Show a quick toast or alert visually (simulated)
+                alert(`¡Tiempo de la Parte ${currentSection} agotado! Pasando a la siguiente...`);
+                nextSection(currentSection);
+            } else {
+                submitFinal();
+            }
+        }
+
+        function nextSection(current) {
+            if(current === 1) {
+                document.getElementById('section-1').classList.remove('section-active');
+                setTimeout(() => {
+                    document.getElementById('section-2').classList.add('section-active');
+                }, 50);
+                currentSection = 2;
+                document.getElementById('progress-bar').style.width = '66%';
+                document.getElementById('step-indicator').textContent = 'Parte 2 de 3';
+            } else if (current === 2) {
+                document.getElementById('section-2').classList.remove('section-active');
+                setTimeout(() => {
+                    document.getElementById('section-3').classList.add('section-active');
+                }, 50);
+                currentSection = 3;
+                document.getElementById('progress-bar').style.width = '100%';
+                document.getElementById('step-indicator').textContent = 'Parte Final';
+            }
+            
+            // Reset timer
+            timeLeft = TIME_PER_SECTION;
+            startTimer();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function submitFinal() {
+            clearInterval(timerInterval);
+            
+            // Save verb inputs
+            verbsDatabase.forEach((item, index) => {
+                let val = document.getElementById(`verb-${index}`).value.trim().toLowerCase();
+                verbsAnswers[index] = val;
+            });
+
+            evaluateTest();
+        }
+
+        function evaluateTest() {
+            let correctCount = 0;
+            const totalQuestions = 30;
+            let errors = []; // Array to hold feedback
+
+            // Eval MCQs
+            database.forEach((item, i) => {
+                if (userAnswers[i] === item.ans) {
+                    correctCount++;
+                } else {
+                    errors.push({
+                        type: 'mcq',
+                        qNum: i + 1,
+                        question: item.q,
+                        advice: item.advice,
+                        correct: item.opts[item.ans]
+                    });
+                }
+            });
+
+            // Eval Verbs
+            verbsDatabase.forEach((item, i) => {
+                if (verbsAnswers[i] === item.ans) {
+                    correctCount++;
+                } else {
+                    errors.push({
+                        type: 'verb',
+                        qNum: i + 21,
+                        question: item.es,
+                        advice: item.advice,
+                        correct: item.ans,
+                        userWrote: verbsAnswers[i] || "(En blanco)"
+                    });
+                }
+            });
+
+            const scoreScale10 = ((correctCount / totalQuestions) * 10).toFixed(1);
+            showFeedbackModal(scoreScale10, errors, correctCount);
+        }
+
+        function showFeedbackModal(score, errors, correctCount) {
+            const modal = document.getElementById('results-modal');
+            const scoreDisplay = document.getElementById('final-score');
+            const msgDisplay = document.getElementById('score-message');
+            const circle = document.getElementById('score-circle');
+            const feedbackContainer = document.getElementById('feedback-content');
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            // small delay for transition
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                document.getElementById('modal-content').classList.remove('scale-95');
+            }, 50);
+            
+            // Set Score visuals
+            scoreDisplay.textContent = score;
+            const s = parseFloat(score);
+            
+            if (s >= 9) {
+                circle.classList.add("border-emerald-400", "text-emerald-600");
+                msgDisplay.textContent = "¡Sobresaliente! Has dominado el material.";
+                msgDisplay.className = "font-bold text-xl mt-6 text-emerald-600";
+            } else if (s >= 6) {
+                circle.classList.add("border-blue-400", "text-blue-600");
+                msgDisplay.textContent = "¡Aprobado! Buen trabajo, pero revisa tus errores.";
+                msgDisplay.className = "font-bold text-xl mt-6 text-blue-600";
+            } else {
+                circle.classList.add("border-rose-400", "text-rose-600");
+                msgDisplay.textContent = "Necesitas repasar la historia. Revisa la guía abajo.";
+                msgDisplay.className = "font-bold text-xl mt-6 text-rose-600";
+            }
+
+            // Build Feedback HTML
+            feedbackContainer.innerHTML = '';
+            
+            if (errors.length === 0) {
+                feedbackContainer.innerHTML = `
+                    <div class="bg-emerald-50 text-emerald-700 p-6 rounded-2xl text-center">
+                        <span class="text-4xl block mb-2">🎉</span>
+                        <p class="font-bold text-lg">¡Excelente! Respondiste todo perfectamente.</p>
+                        <p class="text-sm mt-1">No necesitas repasar nada.</p>
+                    </div>`;
+            } else {
+                feedbackContainer.innerHTML = `<p class="text-slate-600 font-medium mb-4">Tuviste ${errors.length} errores. Aquí está tu plan de estudio:</p>`;
+                
+                errors.forEach(err => {
+                    if (err.type === 'mcq') {
+                        feedbackContainer.innerHTML += `
+                            <div class="bg-rose-50 border border-rose-100 p-4 rounded-2xl mb-3">
+                                <p class="font-bold text-slate-800"><span class="text-rose-500 mr-1">Q${err.qNum}.</span> ${err.question}</p>
+                                <p class="text-sm text-emerald-600 font-bold mt-2">Respuesta correcta: ${err.correct}</p>
+                                <div class="mt-3 bg-white p-3 rounded-lg border border-slate-100 flex items-start">
+                                    <span class="text-xl mr-3">📺</span>
+                                    <p class="text-sm text-slate-600"><span class="font-bold block text-slate-700">Qué repasar:</span> ${err.advice}</p>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        feedbackContainer.innerHTML += `
+                            <div class="bg-orange-50 border border-orange-100 p-4 rounded-2xl mb-3">
+                                <p class="font-bold text-slate-800"><span class="text-orange-500 mr-1">Q${err.qNum}.</span> Escribir: ${err.question}</p>
+                                <p class="text-sm text-rose-500 mt-1">Tú escribiste: <span class="line-through">${err.userWrote}</span></p>
+                                <p class="text-sm text-emerald-600 font-bold mt-1">Correcto: ${err.correct}</p>
+                                <div class="mt-3 bg-white p-3 rounded-lg border border-slate-100 flex items-start">
+                                    <span class="text-xl mr-3">✍️</span>
+                                    <p class="text-sm text-slate-600"><span class="font-bold block text-slate-700">Regla gramatical:</span> ${err.advice}</p>
+                                </div>
+                            </div>
+                        `;
+                    }
+                });
+            }
+        }
+
+        // Initialize when DOM loads
+        document.addEventListener('DOMContentLoaded', initQuiz);
+    </script>
+</body>
+</html>
